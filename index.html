@@ -218,6 +218,24 @@ html[data-theme="dark"] .killer .ktx{ color:#E0A395; }
 .matsrc{ padding:0 11px 9px; font-size:.64rem; color:var(--ink3); }
 .matfmt{ padding:0 11px 9px; font-size:.64rem; color:var(--ink3); }
 
+/* 공식 시험지 자료 그림 */
+.qfig{ margin:0; border:1px solid var(--line); border-radius:10px; overflow:hidden; background:#FFFFFF; }
+.qfigbtn{ display:block; width:100%; padding:0; margin:0; background:#FFFFFF; cursor:zoom-in; }
+.qfigbtn img{ display:block; width:100%; max-width:100%; height:auto; }
+.qfigcap{ padding:6px 10px; font-size:.64rem; color:var(--ink3); background:var(--card2); border-top:1px solid var(--line); }
+html[data-theme="dark"] .qfig{ border-color:var(--line2); }
+
+body.zoom-on{ overflow:hidden; }
+.imgzoom{ position:fixed; inset:0; z-index:80; background:rgba(8,10,14,.95); display:flex; flex-direction:column; }
+.imgzoom[hidden]{ display:none; }
+.izscroll{ flex:1 1 auto; overflow:auto; -webkit-overflow-scrolling:touch; display:flex; align-items:center; justify-content:center; padding:10px; }
+.izscroll img{ display:block; max-width:100%; max-height:100%; width:auto; height:auto; background:#FFFFFF; cursor:zoom-in; border-radius:4px; }
+.izscroll.zoomed{ display:block; }
+.izscroll.zoomed img{ max-width:none; max-height:none; width:220%; margin:0 auto; cursor:zoom-out; }
+.izbar{ flex:none; display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 14px calc(10px + env(safe-area-inset-bottom)); color:#F4EFE4; font-size:.74rem; }
+.izbar .izt{ color:#C9CFDA; }
+.izbar button{ flex:none; color:#FFF; border:1px solid rgba(255,255,255,.45); border-radius:999px; padding:7px 16px; font-size:.78rem; font-weight:700; background:rgba(255,255,255,.08); }
+
 .stem{ margin:0; font-size:.95rem; font-weight:700; line-height:1.5; }
 .opts{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:7px; }
 .opt{ display:grid; grid-template-columns:minmax(0,1fr); align-items:stretch; border:1px solid var(--line); border-radius:10px; background:var(--card); overflow:hidden; }
@@ -578,6 +596,10 @@ html[data-theme="dark"] .db-step{ color:var(--gold); }
 <div id="scrim" class="scrim" hidden></div>
 <section id="sheet" class="sheet" hidden></section>
 <div id="modal" class="modal" hidden></div>
+<div id="imgzoom" class="imgzoom" hidden>
+  <div id="imgzoomscroll" class="izscroll"><img id="imgzoomimg" alt=""></div>
+  <div class="izbar"><span class="izt" id="imgzoomcap"></span><button type="button" id="imgzoomclose">닫기</button></div>
+</div>
 <div id="toast" class="toast" hidden></div>
 <div id="pauseover" class="pauseover" hidden></div>
 <div id="demomask" class="demo-mask" hidden></div>
@@ -1495,6 +1517,24 @@ window.__HK_APP__ = function () {
     if (q.format) mat.appendChild(el("div", "matfmt", "자료 형식 · " + q.format));
     wrap.appendChild(mat);
 
+    /* 공식 시험지 자료 그림 — 누르면 전체 화면으로 크게 본다 */
+    if (q.img) {
+      var fig = el("figure", "qfig");
+      var fb = el("button", "qfigbtn");
+      fb.type = "button";
+      fb.setAttribute("aria-label", "공식 시험지 자료를 크게 봅니다");
+      var im = document.createElement("img");
+      im.src = q.img;
+      im.alt = "제81회 " + q.no + "번 공식 시험지 자료";
+      im.loading = "lazy";
+      im.decoding = "async";
+      fb.appendChild(im);
+      fb.addEventListener("click", function () { openZoom(q.img, q.no); });
+      fig.appendChild(fb);
+      fig.appendChild(el("figcaption", "qfigcap", "공식 시험지 자료 · 눌러서 크게 보기"));
+      wrap.appendChild(fig);
+    }
+
     wrap.appendChild(el("p", "stem", q.stem));
 
     var list = el("ol", "opts");
@@ -2151,6 +2191,28 @@ window.__HK_APP__ = function () {
     $("scrim").hidden = false;
   }
   function closeModal() { $("modal").hidden = true; if ($("sheet").hidden) $("scrim").hidden = true; }
+
+  /* ── 공식 시험지 자료 그림 크게 보기 ──────────────────────── */
+  function openZoom(src, no) {
+    var z = $("imgzoom");
+    if (!z) return;
+    var img = $("imgzoomimg");
+    img.src = src;
+    img.alt = "제81회 " + no + "번 공식 시험지 자료";
+    $("imgzoomscroll").className = "izscroll";
+    $("imgzoomscroll").scrollTop = 0;
+    $("imgzoomcap").textContent = "제81회 " + no + "번 · 공식 시험지 자료";
+    z.hidden = false;
+    document.body.classList.add("zoom-on");
+    $("imgzoomclose").focus();
+  }
+  function closeZoom() {
+    var z = $("imgzoom");
+    if (!z || z.hidden) return;
+    z.hidden = true;
+    $("imgzoomimg").removeAttribute("src");
+    document.body.classList.remove("zoom-on");
+  }
 
   function askSubmit() {
     var s = score(cur.round);
@@ -3065,6 +3127,20 @@ window.__HK_APP__ = function () {
     if ($("scrim")) $("scrim").addEventListener("click", function () { closeSheet(); closeModal(); });
     /* v7: 결과 모달도 바깥을 누르면 닫힌다 */
     if ($("modal")) $("modal").addEventListener("click", function (ev) { if (ev.target === this) closeModal(); });
+    /* 자료 그림 크게 보기 — 배경 탭·닫기 버튼·Esc 로 닫고, 그림을 누르면 확대/원래 크기 */
+    if ($("imgzoom")) {
+      $("imgzoom").addEventListener("click", function (ev) { if (ev.target === this) closeZoom(); });
+      $("imgzoomclose").addEventListener("click", closeZoom);
+      $("imgzoomscroll").addEventListener("click", function (ev) {
+        if (ev.target && ev.target.id === "imgzoomimg") {
+          this.classList.toggle("zoomed");
+          this.scrollTop = 0;
+        }
+      });
+      document.addEventListener("keydown", function (ev) {
+        if (ev.key === "Escape") closeZoom();
+      });
+    }
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);

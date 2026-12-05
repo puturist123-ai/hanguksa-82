@@ -1,0 +1,132 @@
+/* ── 잠금 화면 (v7 GH 배포판) — 앱의 색 변수를 그대로 쓴다 ───────── */
+#hklock{
+  position:fixed; inset:0; z-index:9999;
+  display:flex; align-items:center; justify-content:center;
+  padding:calc(18px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom));
+  background:
+    radial-gradient(140% 60% at 50% 0%, var(--paper2) 0%, transparent 60%),
+    repeating-linear-gradient(to bottom, transparent 0 27px, rgba(120,105,75,.055) 27px 28px),
+    var(--paper);
+  color:var(--ink);
+  opacity:1; transition:opacity .22s ease;
+  overflow-y:auto;
+  -webkit-user-select:none; user-select:none;
+}
+#hklock.hk-out{ opacity:0; pointer-events:none; }
+#hklock[hidden]{ display:none !important; }
+
+.hklock-card{
+  width:min(360px,100%);
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:20px;
+  box-shadow:0 1px 0 rgba(27,34,49,.06), 0 24px 50px -30px rgba(27,34,49,.55);
+  padding:26px 22px 20px;
+  text-align:center;
+}
+.hklock-card.hk-shake{ animation:hk-shake .34s ease; }
+@keyframes hk-shake{
+  0%,100%{ transform:translateX(0); }
+  20%{ transform:translateX(-7px); }
+  40%{ transform:translateX(6px); }
+  60%{ transform:translateX(-4px); }
+  80%{ transform:translateX(3px); }
+}
+
+.hklock-badge{
+  width:52px; height:52px; margin:0 auto 12px;
+  border-radius:14px;
+  background:var(--navy); color:#FFFDF3;
+  display:flex; align-items:center; justify-content:center;
+  font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  font-size:1.5rem; font-weight:800; letter-spacing:.02em;
+  box-shadow:0 8px 18px -12px var(--navy);
+}
+.hklock-badge b{ font-weight:700; }
+.hklock-title{
+  margin:0; font-size:1.16rem; line-height:1.25; letter-spacing:-.02em;
+  font-family:"Black Han Sans",Pretendard,sans-serif; color:var(--ink);
+}
+.hklock-title em{ font-style:normal; color:var(--red); }
+.hklock-sub{ margin:6px 0 0; font-size:.78rem; color:var(--ink2); }
+
+.hklock-msg{
+  margin:16px 0 10px; min-height:1.3em;
+  font-size:.78rem; color:var(--ink2); line-height:1.4;
+}
+.hklock-msg.hk-err{ color:var(--red); font-weight:700; }
+
+.hklock-slots{
+  position:relative;
+  display:flex; gap:10px; justify-content:center;
+  margin:2px 0 16px;
+}
+.hklock-slots i{
+  width:46px; height:56px; border-radius:12px;
+  border:1.5px solid var(--line2);
+  background:var(--card2);
+  display:flex; align-items:center; justify-content:center;
+  font-size:1.4rem; color:var(--ink);
+  transition:border-color .15s ease, box-shadow .15s ease, background .15s ease;
+}
+.hklock-slots i.on{ border-color:var(--navy); background:var(--navybg); }
+.hklock-slots i.on::after{
+  content:"●"; font-size:.72rem; color:var(--navy); line-height:1;
+}
+.hklock-slots i.cur{ box-shadow:0 0 0 3px color-mix(in srgb, var(--navy) 18%, transparent); }
+.hklock-slots i.bad{ border-color:var(--red); background:var(--redbg); }
+.hklock-slots i.bad::after{ color:var(--red); }
+
+/* 실제 입력칸 — 슬롯 위에 투명하게 겹쳐 두어 탭하면 숫자 키보드가 뜬다 */
+.hklock-pin{
+  position:absolute; inset:0; width:100%; height:100%;
+  opacity:0; border:0; padding:0; margin:0;
+  font-size:16px; text-align:center; background:transparent; color:transparent;
+  caret-color:transparent; outline:none;
+}
+
+.hklock-pad{
+  display:grid; grid-template-columns:repeat(3,1fr); gap:8px;
+  margin:0 auto; max-width:300px;
+}
+.hklock-pad button{
+  height:54px; border-radius:14px;
+  border:1px solid var(--line2); background:var(--card);
+  color:var(--ink); font-size:1.24rem; font-weight:700;
+  font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  display:flex; align-items:center; justify-content:center;
+  transition:transform .08s ease, background .12s ease;
+}
+.hklock-pad button:active{ transform:scale(.96); background:var(--card2); }
+.hklock-pad button.k-del{ font-size:1rem; color:var(--ink2); }
+.hklock-pad button.k-go{
+  font-size:.9rem;
+  background:var(--navy); border-color:var(--navy); color:#FFFDF3;
+}
+.hklock-pad button.k-go:disabled{ opacity:.42; }
+html[data-theme="dark"] .hklock-pad button.k-go{ color:#0F1218; }
+@media (prefers-color-scheme: dark){
+  html[data-theme="auto"] .hklock-pad button.k-go{ color:#0F1218; }
+}
+
+.hklock-note{
+  margin:14px 0 0; font-size:.66rem; color:var(--ink3); line-height:1.55;
+}
+
+.hklock-busy{
+  margin:14px 0 4px; font-size:.78rem; color:var(--ink2);
+  display:flex; align-items:center; justify-content:center; gap:8px;
+}
+.hklock-busy::before{
+  content:""; width:14px; height:14px; border-radius:50%;
+  border:2px solid var(--line2); border-top-color:var(--navy);
+  animation:hk-spin .7s linear infinite;
+}
+@keyframes hk-spin{ to{ transform:rotate(360deg); } }
+
+@media (max-height:640px){
+  .hklock-card{ padding:18px 18px 14px; }
+  .hklock-badge{ width:44px; height:44px; margin-bottom:8px; font-size:1.3rem; }
+  .hklock-slots i{ height:48px; width:42px; }
+  .hklock-pad button{ height:48px; }
+}

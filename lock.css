@@ -36,7 +36,7 @@
 .hklock-badge{
   width:52px; height:52px; margin:0 auto 12px;
   border-radius:14px;
-  background:var(--navy); color:#FFFDF3;
+  background:var(--navy); color:var(--on-accent);
   display:flex; align-items:center; justify-content:center;
   font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
   font-size:1.5rem; font-weight:800; letter-spacing:.02em;
@@ -101,13 +101,9 @@
 .hklock-pad button.k-del{ font-size:1rem; color:var(--ink2); }
 .hklock-pad button.k-go{
   font-size:.9rem;
-  background:var(--navy); border-color:var(--navy); color:#FFFDF3;
+  background:var(--navy); border-color:var(--navy); color:var(--on-accent);
 }
 .hklock-pad button.k-go:disabled{ opacity:.42; }
-html[data-theme="dark"] .hklock-pad button.k-go{ color:#0F1218; }
-@media (prefers-color-scheme: dark){
-  html[data-theme="auto"] .hklock-pad button.k-go{ color:#0F1218; }
-}
 
 .hklock-note{
   margin:14px 0 0; font-size:.66rem; color:var(--ink3); line-height:1.55;
